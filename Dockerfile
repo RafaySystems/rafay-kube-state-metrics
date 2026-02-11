@@ -1,18 +1,14 @@
-ARG GOVERSION=1.23
+ARG GOVERSION=1.23.8
+ARG TARGETARCH
+FROM golang:${GOVERSION}-alpine3.20 AS builder
 ARG GOARCH
-FROM golang:${GOVERSION} AS builder
-ARG GOARCH
-ENV GOARCH=${GOARCH}
+ENV GOARCH=${TARGETARCH}
 WORKDIR /go/src/k8s.io/kube-state-metrics/
 COPY . /go/src/k8s.io/kube-state-metrics/
+RUN go mod download
+RUN apk add --no-cache make gcc
+RUN make build-local
 
-RUN make install-tools && make build-local
-
-FROM gcr.io/distroless/static-debian12:latest-${GOARCH}
-COPY --from=builder /go/src/k8s.io/kube-state-metrics/kube-state-metrics /
-
-USER nobody
-
-ENTRYPOINT ["/kube-state-metrics", "--port=8080", "--telemetry-port=8081"]
+ENTRYPOINT ["./kube-state-metrics", "--port=8080", "--telemetry-port=8081"]
 
 EXPOSE 8080 8081
