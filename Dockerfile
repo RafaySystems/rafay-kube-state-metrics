@@ -1,6 +1,6 @@
-ARG GOVERSION=1.23.8
+ARG GOVERSION=1.26.6
 ARG TARGETARCH
-FROM golang:${GOVERSION}-alpine3.20 AS builder
+FROM golang:${GOVERSION}-alpine AS builder
 ARG GOARCH
 ENV GOARCH=${TARGETARCH}
 WORKDIR /go/src/k8s.io/kube-state-metrics/
